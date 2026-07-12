@@ -6,3 +6,9 @@ id = "fQ1Bh3PSy3uO-YC2PbH6A"
 uri = "file://.local/outputs/Student-Feedback-System.pptx"
 type = "slides"
 title = "Student Feedback System (PPTX)"
+
+[[outputs]]
+id = "okCE-CQe75plcWuSaEwdC"
+uri = "file://Project-srmcem.zip"
+type = "unspecified"
+title = "Project-srmcem — Full Source Code (ZIP)"
