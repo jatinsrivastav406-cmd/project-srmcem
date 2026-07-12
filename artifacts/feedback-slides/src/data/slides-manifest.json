@@ -1,0 +1,82 @@
+[
+  {
+    "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567801",
+    "position": 1,
+    "filepath": "src/pages/slides/Slide01Title.tsx",
+    "title": "Student Feedback System",
+    "description": "Title slide — API reference overview with live GET /feedback/stats example",
+    "speakerNotes": ""
+  },
+  {
+    "id": "b2c3d4e5-f6a7-8901-bcde-f12345678902",
+    "position": 2,
+    "filepath": "src/pages/slides/Slide02TechStack.tsx",
+    "title": "Tech Stack Overview",
+    "description": "Backend and frontend technology cards with versions and roles",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c3d4e5f6-a7b8-9012-cdef-123456789003",
+    "position": 3,
+    "filepath": "src/pages/slides/Slide03BackendArch.tsx",
+    "title": "Backend Architecture",
+    "description": "Three-layer architecture: modular routers, SQLAlchemy ORM, Pydantic v2 schemas",
+    "speakerNotes": ""
+  },
+  {
+    "id": "d4e5f6a7-b8c9-0123-defa-234567890104",
+    "position": 4,
+    "filepath": "src/pages/slides/Slide04DataModels.tsx",
+    "title": "Data Models",
+    "description": "SQLAlchemy ORM class definitions for Student, Course, FeedbackCategory, Feedback",
+    "speakerNotes": ""
+  },
+  {
+    "id": "e5f6a7b8-c9d0-1234-efab-345678901205",
+    "position": 5,
+    "filepath": "src/pages/slides/Slide05Input.tsx",
+    "title": "INPUT — Submitting Feedback",
+    "description": "POST /api/v1/feedback with request body and 201 Created response",
+    "speakerNotes": ""
+  },
+  {
+    "id": "f6a7b8c9-d0e1-2345-fabc-456789012306",
+    "position": 6,
+    "filepath": "src/pages/slides/Slide06Output.tsx",
+    "title": "OUTPUT — Querying Feedback",
+    "description": "GET /api/v1/feedback with filters, sorting, pagination, and paginated response",
+    "speakerNotes": ""
+  },
+  {
+    "id": "a7b8c9d0-e1f2-3456-abcd-567890123407",
+    "position": 7,
+    "filepath": "src/pages/slides/Slide07Analytics.tsx",
+    "title": "Analytics Endpoints",
+    "description": "GET /feedback/stats and GET /courses/{id}/stats with sentiment and rating distribution",
+    "speakerNotes": ""
+  },
+  {
+    "id": "b8c9d0e1-f2a3-4567-bcde-678901234508",
+    "position": 8,
+    "filepath": "src/pages/slides/Slide08Frontend.tsx",
+    "title": "Frontend — React App",
+    "description": "7 pages wired to live API, tech badges, and codegen pipeline",
+    "speakerNotes": ""
+  },
+  {
+    "id": "c9d0e1f2-a3b4-5678-cdef-789012345609",
+    "position": 9,
+    "filepath": "src/pages/slides/Slide09HowToRun.tsx",
+    "title": "How to Run (VS Code)",
+    "description": "Step-by-step: clone, pip install, uvicorn, seed data, pnpm dev",
+    "speakerNotes": ""
+  },
+  {
+    "id": "d0e1f2a3-b4c5-6789-defa-890123456710",
+    "position": 10,
+    "filepath": "src/pages/slides/Slide10Summary.tsx",
+    "title": "Summary",
+    "description": "Closing slide — 6 key achievements of the project",
+    "speakerNotes": ""
+  }
+]

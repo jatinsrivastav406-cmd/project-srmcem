@@ -1,0 +1,27 @@
+kind = "slides"
+previewPath = "/feedback-slides/"
+title = "Student Feedback System"
+version = "1.0.0"
+id = "artifacts/feedback-slides"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/feedback-slides/" ]
+localPort = 23254
+
+[services.development]
+run = "pnpm --filter @workspace/feedback-slides run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/feedback-slides", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/feedback-slides/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23254"
+BASE_PATH = "/feedback-slides/"
