@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "Student Feedback App"
+version = "1.0.0"
+id = "artifacts/feedback-app"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25771
+
+[services.development]
+run = "pnpm --filter @workspace/feedback-app run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/feedback-app", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/feedback-app/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25771"
+BASE_PATH = "/"

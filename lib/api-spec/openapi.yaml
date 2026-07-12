@@ -1,22 +1,24 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
+  # Do not change the title - it controls generated filenames
   title: Api
-  version: 0.1.0
-  description: API specification
+  version: 1.0.0
+  description: Student Feedback API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: students
+  - name: courses
+  - name: feedback
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +26,1037 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ── Students ─────────────────────────────────────
+
+  /v1/students:
+    get:
+      operationId: listStudents
+      tags: [students]
+      summary: List students
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: department
+          in: query
+          schema:
+            type: string
+        - name: sort_by
+          in: query
+          schema:
+            type: string
+            enum: [name, department, created_at]
+            default: name
+        - name: sort_order
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: asc
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StudentListResponse"
+    post:
+      operationId: createStudent
+      tags: [students]
+      summary: Create a student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+
+  /v1/students/{student_id}:
+    get:
+      operationId: getStudent
+      tags: [students]
+      summary: Get a student
+      parameters:
+        - name: student_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+    put:
+      operationId: updateStudent
+      tags: [students]
+      summary: Update a student
+      parameters:
+        - name: student_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+    delete:
+      operationId: deleteStudent
+      tags: [students]
+      summary: Delete a student
+      parameters:
+        - name: student_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /v1/students/{student_id}/feedback:
+    get:
+      operationId: listStudentFeedback
+      tags: [students]
+      summary: Feedback submitted by a student
+      parameters:
+        - name: student_id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: course_id
+          in: query
+          schema:
+            type: integer
+        - name: rating
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 5
+        - name: sentiment
+          in: query
+          schema:
+            type: string
+            enum: [positive, neutral, negative]
+        - name: category_id
+          in: query
+          schema:
+            type: integer
+        - name: sort_by
+          in: query
+          schema:
+            type: string
+            enum: [created_at, rating]
+            default: created_at
+        - name: sort_order
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeedbackListResponse"
+
+  # ── Courses ──────────────────────────────────────
+
+  /v1/courses:
+    get:
+      operationId: listCourses
+      tags: [courses]
+      summary: List courses
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: semester
+          in: query
+          schema:
+            type: string
+        - name: year
+          in: query
+          schema:
+            type: integer
+        - name: sort_by
+          in: query
+          schema:
+            type: string
+            enum: [code, name, year, created_at]
+            default: code
+        - name: sort_order
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: asc
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CourseListResponse"
+    post:
+      operationId: createCourse
+      tags: [courses]
+      summary: Create a course
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CourseInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Course"
+
+  /v1/courses/{course_id}:
+    get:
+      operationId: getCourse
+      tags: [courses]
+      summary: Get a course
+      parameters:
+        - name: course_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Course"
+    put:
+      operationId: updateCourse
+      tags: [courses]
+      summary: Update a course
+      parameters:
+        - name: course_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CourseUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Course"
+    delete:
+      operationId: deleteCourse
+      tags: [courses]
+      summary: Delete a course
+      parameters:
+        - name: course_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /v1/courses/{course_id}/stats:
+    get:
+      operationId: getCourseStats
+      tags: [courses]
+      summary: Per-course rating statistics
+      parameters:
+        - name: course_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CourseStats"
+
+  /v1/courses/{course_id}/feedback:
+    get:
+      operationId: listCourseFeedback
+      tags: [courses]
+      summary: Feedback for a specific course
+      parameters:
+        - name: course_id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: rating
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 5
+        - name: sentiment
+          in: query
+          schema:
+            type: string
+            enum: [positive, neutral, negative]
+        - name: category_id
+          in: query
+          schema:
+            type: integer
+        - name: sort_by
+          in: query
+          schema:
+            type: string
+            enum: [created_at, rating]
+            default: created_at
+        - name: sort_order
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeedbackListResponse"
+
+  # ── Feedback ─────────────────────────────────────
+
+  /v1/feedback/categories:
+    get:
+      operationId: listFeedbackCategories
+      tags: [feedback]
+      summary: List feedback categories
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FeedbackCategory"
+    post:
+      operationId: createFeedbackCategory
+      tags: [feedback]
+      summary: Create a feedback category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FeedbackCategoryInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeedbackCategory"
+
+  /v1/feedback/categories/{category_id}:
+    get:
+      operationId: getFeedbackCategory
+      tags: [feedback]
+      summary: Get a single feedback category
+      parameters:
+        - name: category_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeedbackCategory"
+    put:
+      operationId: updateFeedbackCategory
+      tags: [feedback]
+      summary: Update a feedback category
+      parameters:
+        - name: category_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FeedbackCategoryUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeedbackCategory"
+    delete:
+      operationId: deleteFeedbackCategory
+      tags: [feedback]
+      summary: Delete a feedback category
+      parameters:
+        - name: category_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /v1/feedback/stats:
+    get:
+      operationId: getFeedbackStats
+      tags: [feedback]
+      summary: Global aggregate feedback statistics
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeedbackStats"
+
+  /v1/feedback:
+    get:
+      operationId: listFeedback
+      tags: [feedback]
+      summary: List feedback entries
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: course_id
+          in: query
+          schema:
+            type: integer
+        - name: student_id
+          in: query
+          schema:
+            type: integer
+        - name: rating
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 5
+        - name: sentiment
+          in: query
+          schema:
+            type: string
+            enum: [positive, neutral, negative]
+        - name: category_id
+          in: query
+          schema:
+            type: integer
+        - name: sort_by
+          in: query
+          schema:
+            type: string
+            enum: [created_at, rating]
+            default: created_at
+        - name: sort_order
+          in: query
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeedbackListResponse"
+    post:
+      operationId: submitFeedback
+      tags: [feedback]
+      summary: Submit a feedback entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FeedbackInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Feedback"
+
+  /v1/feedback/{feedback_id}:
+    get:
+      operationId: getFeedback
+      tags: [feedback]
+      summary: Get a single feedback entry
+      parameters:
+        - name: feedback_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Feedback"
+    put:
+      operationId: updateFeedback
+      tags: [feedback]
+      summary: Update a feedback entry
+      parameters:
+        - name: feedback_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FeedbackUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Feedback"
+    delete:
+      operationId: deleteFeedback
+      tags: [feedback]
+      summary: Delete a feedback entry
+      parameters:
+        - name: feedback_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
 components:
   schemas:
+
     HealthStatus:
       type: object
+      required:
+        - status
       properties:
         status:
           type: string
-      required:
-        - status
+        database:
+          type: string
 
+    # ── Students ──────────────────────────────────────────────
+
+    Student:
+      type: object
+      required:
+        - id
+        - name
+        - email
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        student_number:
+          type: string
+          nullable: true
+        department:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    StudentInput:
+      type: object
+      required:
+        - name
+        - email
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        email:
+          type: string
+        student_number:
+          type: string
+          maxLength: 50
+        department:
+          type: string
+          maxLength: 200
+
+    StudentUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        email:
+          type: string
+        student_number:
+          type: string
+          maxLength: 50
+        department:
+          type: string
+          maxLength: 200
+
+    StudentListResponse:
+      type: object
+      required:
+        - total
+        - page
+        - page_size
+        - pages
+        - items
+      properties:
+        total:
+          type: integer
+        page:
+          type: integer
+        page_size:
+          type: integer
+        pages:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Student"
+
+    # ── Courses ───────────────────────────────────────────────
+
+    Course:
+      type: object
+      required:
+        - id
+        - code
+        - name
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        name:
+          type: string
+        instructor:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        semester:
+          type: string
+          nullable: true
+        year:
+          type: integer
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    CourseInput:
+      type: object
+      required:
+        - code
+        - name
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 50
+        name:
+          type: string
+          minLength: 1
+          maxLength: 300
+        instructor:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+        semester:
+          type: string
+          maxLength: 50
+        year:
+          type: integer
+
+    CourseUpdate:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 50
+        name:
+          type: string
+          minLength: 1
+          maxLength: 300
+        instructor:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+        semester:
+          type: string
+          maxLength: 50
+        year:
+          type: integer
+
+    CourseListResponse:
+      type: object
+      required:
+        - total
+        - page
+        - page_size
+        - pages
+        - items
+      properties:
+        total:
+          type: integer
+        page:
+          type: integer
+        page_size:
+          type: integer
+        pages:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Course"
+
+    CourseStats:
+      type: object
+      required:
+        - course_id
+        - course_code
+        - course_name
+        - feedback_count
+        - rating_distribution
+        - sentiment_distribution
+      properties:
+        course_id:
+          type: integer
+        course_code:
+          type: string
+        course_name:
+          type: string
+        feedback_count:
+          type: integer
+        average_rating:
+          type: number
+          nullable: true
+        rating_distribution:
+          type: object
+          additionalProperties:
+            type: integer
+        sentiment_distribution:
+          type: object
+          additionalProperties:
+            type: integer
+
+    # ── Feedback ──────────────────────────────────────────────
+
+    FeedbackCategory:
+      type: object
+      required:
+        - id
+        - name
+        - created_at
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+
+    FeedbackCategoryInput:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description:
+          type: string
+
+    FeedbackCategoryUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description:
+          type: string
+
+    Feedback:
+      type: object
+      required:
+        - id
+        - course_id
+        - rating
+        - anonymous
+        - created_at
+        - updated_at
+      properties:
+        id:
+          type: integer
+        course_id:
+          type: integer
+        student_id:
+          type: integer
+          nullable: true
+        category_id:
+          type: integer
+          nullable: true
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        title:
+          type: string
+          nullable: true
+        comment:
+          type: string
+          nullable: true
+        anonymous:
+          type: boolean
+        sentiment:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    FeedbackInput:
+      type: object
+      required:
+        - course_id
+        - rating
+      properties:
+        course_id:
+          type: integer
+        student_id:
+          type: integer
+          nullable: true
+        category_id:
+          type: integer
+          nullable: true
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        title:
+          type: string
+          maxLength: 300
+        comment:
+          type: string
+        anonymous:
+          type: boolean
+          default: false
+        sentiment:
+          type: string
+          nullable: true
+
+    FeedbackUpdate:
+      type: object
+      properties:
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        title:
+          type: string
+          maxLength: 300
+        comment:
+          type: string
+        sentiment:
+          type: string
+          nullable: true
+        category_id:
+          type: integer
+          nullable: true
+
+    FeedbackListResponse:
+      type: object
+      required:
+        - total
+        - page
+        - page_size
+        - pages
+        - items
+      properties:
+        total:
+          type: integer
+        page:
+          type: integer
+        page_size:
+          type: integer
+        pages:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Feedback"
+
+    FeedbackStats:
+      type: object
+      required:
+        - total_feedback
+        - rating_distribution
+        - sentiment_distribution
+        - by_category
+        - top_courses
+        - recent_feedback_count
+      properties:
+        total_feedback:
+          type: integer
+        average_rating:
+          type: number
+          nullable: true
+        rating_distribution:
+          type: object
+          additionalProperties:
+            type: integer
+        sentiment_distribution:
+          type: object
+          additionalProperties:
+            type: integer
+        by_category:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        top_courses:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        recent_feedback_count:
+          type: integer

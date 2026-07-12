@@ -2,7 +2,7 @@
 Course management endpoints.
 """
 from math import ceil
-from typing import Optional
+from typing import Optional, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
@@ -14,6 +14,8 @@ from app.deps import get_db
 
 router = APIRouter(prefix="/courses", tags=["Courses"])
 
+SentimentQuery = Optional[Literal["positive", "neutral", "negative"]]
+
 
 @router.get("", response_model=schemas.CourseListResponse, summary="List courses")
 def list_courses(
@@ -22,6 +24,8 @@ def list_courses(
     semester: Optional[str] = Query(None),
     year: Optional[int] = Query(None),
     search: Optional[str] = Query(None, description="Search by code or name"),
+    sort_by: Literal["code", "name", "year", "created_at"] = Query("code"),
+    sort_order: Literal["asc", "desc"] = Query("asc"),
     db: Session = Depends(get_db),
 ):
     q = db.query(models.Course)
@@ -34,8 +38,10 @@ def list_courses(
         q = q.filter(
             models.Course.code.ilike(term) | models.Course.name.ilike(term)
         )
+    col = getattr(models.Course, sort_by)
+    q = q.order_by(col.asc() if sort_order == "asc" else col.desc())
     total = q.count()
-    items = q.order_by(models.Course.id).offset((page - 1) * page_size).limit(page_size).all()
+    items = q.offset((page - 1) * page_size).limit(page_size).all()
     return schemas.CourseListResponse(
         total=total, page=page, page_size=page_size,
         pages=ceil(total / page_size) if total else 0,
@@ -112,6 +118,20 @@ def course_stats(course_id: int, db: Session = Depends(get_db)):
     )
     dist = {str(r): c for r, c in dist_rows}
 
+    sentiment_rows = (
+        db.query(models.Feedback.sentiment, func.count(models.Feedback.id))
+        .filter(
+            models.Feedback.course_id == course_id,
+            models.Feedback.sentiment.isnot(None),
+        )
+        .group_by(models.Feedback.sentiment)
+        .all()
+    )
+    sentiment_dist: dict = {"positive": 0, "neutral": 0, "negative": 0}
+    for s, c in sentiment_rows:
+        if s in sentiment_dist:
+            sentiment_dist[s] = c
+
     return schemas.CourseStats(
         course_id=course.id,
         course_code=course.code,
@@ -119,6 +139,7 @@ def course_stats(course_id: int, db: Session = Depends(get_db)):
         feedback_count=agg.count or 0,
         average_rating=round(float(agg.avg), 2) if agg.avg else None,
         rating_distribution=dist,
+        sentiment_distribution=sentiment_dist,
     )
 
 
@@ -128,7 +149,10 @@ def course_feedback(
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
     rating: Optional[int] = Query(None, ge=1, le=5),
-    sentiment: Optional[str] = Query(None),
+    sentiment: SentimentQuery = Query(None),
+    category_id: Optional[int] = Query(None),
+    sort_by: Literal["created_at", "rating"] = Query("created_at"),
+    sort_order: Literal["asc", "desc"] = Query("desc"),
     db: Session = Depends(get_db),
 ):
     if not db.query(models.Course).filter(models.Course.id == course_id).first():
@@ -138,8 +162,12 @@ def course_feedback(
         q = q.filter(models.Feedback.rating == rating)
     if sentiment:
         q = q.filter(models.Feedback.sentiment == sentiment)
+    if category_id:
+        q = q.filter(models.Feedback.category_id == category_id)
+    col = getattr(models.Feedback, sort_by)
+    q = q.order_by(col.asc() if sort_order == "asc" else col.desc())
     total = q.count()
-    items = q.order_by(models.Feedback.created_at.desc()).offset((page - 1) * page_size).limit(page_size).all()
+    items = q.offset((page - 1) * page_size).limit(page_size).all()
     return schemas.FeedbackListResponse(
         total=total, page=page, page_size=page_size,
         pages=ceil(total / page_size) if total else 0,

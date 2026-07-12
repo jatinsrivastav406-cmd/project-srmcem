@@ -11,6 +11,9 @@ from pydantic import BaseModel, EmailStr, Field, ConfigDict
 #  Shared helpers
 # ──────────────────────────────────────────────
 
+SentimentLiteral = Optional[Literal["positive", "neutral", "negative"]]
+
+
 class PaginatedResponse(BaseModel):
     total: int
     page: int
@@ -93,6 +96,7 @@ class CourseStats(BaseModel):
     feedback_count: int
     average_rating: Optional[float]
     rating_distribution: dict
+    sentiment_distribution: dict
 
 
 class CourseListResponse(PaginatedResponse):
@@ -112,6 +116,11 @@ class FeedbackCategoryCreate(FeedbackCategoryBase):
     pass
 
 
+class FeedbackCategoryUpdate(BaseModel):
+    name: Optional[str] = Field(None, min_length=1, max_length=100)
+    description: Optional[str] = None
+
+
 class FeedbackCategoryRead(FeedbackCategoryBase):
     model_config = ConfigDict(from_attributes=True)
 
@@ -122,9 +131,6 @@ class FeedbackCategoryRead(FeedbackCategoryBase):
 # ──────────────────────────────────────────────
 #  Feedback
 # ──────────────────────────────────────────────
-
-SentimentLiteral = Optional[Literal["positive", "neutral", "negative"]]
-
 
 class FeedbackBase(BaseModel):
     course_id: int
@@ -169,7 +175,8 @@ class FeedbackListResponse(PaginatedResponse):
 class FeedbackStats(BaseModel):
     total_feedback: int
     average_rating: Optional[float]
-    rating_distribution: dict
+    rating_distribution: dict        # {"1": n, "2": n, …}
+    sentiment_distribution: dict     # {"positive": n, "neutral": n, "negative": n}
     by_category: List[dict]
     top_courses: List[dict]
-    recent_feedback_count: int   # last 30 days
+    recent_feedback_count: int       # last 30 days

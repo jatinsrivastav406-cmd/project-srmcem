@@ -1,8 +1,8 @@
 """
 Student management endpoints.
 """
-from typing import Optional
 from math import ceil
+from typing import Optional, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
@@ -13,6 +13,8 @@ from app.deps import get_db
 
 router = APIRouter(prefix="/students", tags=["Students"])
 
+SentimentQuery = Optional[Literal["positive", "neutral", "negative"]]
+
 
 @router.get("", response_model=schemas.StudentListResponse, summary="List students")
 def list_students(
@@ -20,6 +22,8 @@ def list_students(
     page_size: int = Query(20, ge=1, le=100),
     department: Optional[str] = Query(None),
     search: Optional[str] = Query(None, description="Search by name or email"),
+    sort_by: Literal["name", "department", "created_at"] = Query("name"),
+    sort_order: Literal["asc", "desc"] = Query("asc"),
     db: Session = Depends(get_db),
 ):
     q = db.query(models.Student)
@@ -30,8 +34,10 @@ def list_students(
         q = q.filter(
             models.Student.name.ilike(term) | models.Student.email.ilike(term)
         )
+    col = getattr(models.Student, sort_by)
+    q = q.order_by(col.asc() if sort_order == "asc" else col.desc())
     total = q.count()
-    items = q.order_by(models.Student.id).offset((page - 1) * page_size).limit(page_size).all()
+    items = q.offset((page - 1) * page_size).limit(page_size).all()
     return schemas.StudentListResponse(
         total=total,
         page=page,
@@ -90,18 +96,34 @@ def delete_student(student_id: int, db: Session = Depends(get_db)):
     db.commit()
 
 
-@router.get("/{student_id}/feedback", response_model=schemas.FeedbackListResponse, summary="Feedback by student")
+@router.get("/{student_id}/feedback", response_model=schemas.FeedbackListResponse, summary="Feedback submitted by a student")
 def student_feedback(
     student_id: int,
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
+    course_id: Optional[int] = Query(None),
+    rating: Optional[int] = Query(None, ge=1, le=5),
+    sentiment: SentimentQuery = Query(None),
+    category_id: Optional[int] = Query(None),
+    sort_by: Literal["created_at", "rating"] = Query("created_at"),
+    sort_order: Literal["asc", "desc"] = Query("desc"),
     db: Session = Depends(get_db),
 ):
     if not db.query(models.Student).filter(models.Student.id == student_id).first():
         raise HTTPException(status_code=404, detail="Student not found.")
     q = db.query(models.Feedback).filter(models.Feedback.student_id == student_id)
+    if course_id:
+        q = q.filter(models.Feedback.course_id == course_id)
+    if rating:
+        q = q.filter(models.Feedback.rating == rating)
+    if sentiment:
+        q = q.filter(models.Feedback.sentiment == sentiment)
+    if category_id:
+        q = q.filter(models.Feedback.category_id == category_id)
+    col = getattr(models.Feedback, sort_by)
+    q = q.order_by(col.asc() if sort_order == "asc" else col.desc())
     total = q.count()
-    items = q.order_by(models.Feedback.created_at.desc()).offset((page - 1) * page_size).limit(page_size).all()
+    items = q.offset((page - 1) * page_size).limit(page_size).all()
     return schemas.FeedbackListResponse(
         total=total, page=page, page_size=page_size,
         pages=ceil(total / page_size) if total else 0,
